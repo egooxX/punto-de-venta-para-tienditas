@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Punto de venta para tienditas{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="top">
+    <a class="logo" href="{{ url_for('venta') }}">🛒 Punto de venta</a>
+    <nav>
+      <a href="{{ url_for('venta') }}">Nueva venta</a>
+      <a href="{{ url_for('productos') }}">Inventario</a>
+      <a href="{{ url_for('historial') }}">Historial</a>
+      <a href="{{ url_for('admin_panel') }}">Admin</a>
+    </nav>
+  </header>
+
+  <main class="contenedor">
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+      {% for categoria, mensaje in mensajes %}
+        <p class="flash {{ categoria }}">{{ mensaje }}</p>
+      {% endfor %}
+    {% endwith %}
+    {% if es_ejemplo is defined and es_ejemplo %}
+    <p class="aviso">⚠️ Catálogo de ejemplo: estos productos y precios son de
+    demostración. Reemplázalos con los productos reales desde el panel de
+    administración.</p>
+    {% endif %}
+    {% block contenido %}{% endblock %}
+  </main>
+
+  <footer>
+    <p>Punto de venta para tienditas — proyecto de Diego Rodriguez Zamora
+    (GitHub: egooxX).</p>
+  </footer>
+</body>
+</html>

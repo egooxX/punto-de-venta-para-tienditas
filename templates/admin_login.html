@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titulo %}Entrar al panel — Punto de venta{% endblock %}
+{% block contenido %}
+<h1>Panel de administración</h1>
+<p class="sub">Escribe la contraseña para entrar al panel.</p>
+
+<form class="form" method="post">
+  <label>Contraseña
+    <input type="password" name="password" required autofocus>
+  </label>
+  <button class="btn" type="submit">Entrar</button>
+</form>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block titulo %}Admin — Punto de venta{% endblock %}
+{% block contenido %}
+<h1>Panel de administración</h1>
+<p><a href="{{ url_for('admin_salir') }}">Salir del panel</a></p>
+
+<div class="resumen">
+  <div class="caja"><strong>{{ total_ventas }}</strong><span>Ventas en total</span></div>
+  <div class="caja"><strong>{{ monto_total | mxn }}</strong><span>Vendido en total</span></div>
+  <div class="caja"><strong>{{ hoy.total | mxn }}</strong><span>Vendido hoy</span></div>
+  <div class="caja"><strong>{{ hoy.n }}</strong><span>Tickets hoy</span></div>
+</div>
+
+{% if stock_bajo %}
+<h2>⚠️ Alertas de stock bajo</h2>
+<ul>
+  {% for p in stock_bajo %}
+  <li>{{ p.nombre }}: quedan {{ p.stock }} (mínimo {{ p.stock_minimo }})
+    — <a href="{{ url_for('editar_producto', producto_id=p.id) }}">editar</a></li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+<h2>Productos</h2>
+<p><a class="btn" href="{{ url_for('nuevo_producto') }}">+ Agregar producto</a></p>
+{% if productos %}
+<table class="tabla">
+  <thead>
+    <tr><th>Producto</th><th>Categoría</th><th>Precio</th><th>Stock</th><th>Mín.</th><th>Activo</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for p in productos %}
+    <tr class="{% if p.activo and p.stock <= p.stock_minimo %}bajo{% endif %}">
+      <td>{{ p.nombre }}</td>
+      <td>{{ p.categoria }}</td>
+      <td>{{ p.precio_venta | mxn }}</td>
+      <td>{{ p.stock }}</td>
+      <td>{{ p.stock_minimo }}</td>
+      <td>{{ 'Sí' if p.activo else 'No' }}</td>
+      <td>
+        <a href="{{ url_for('editar_producto', producto_id=p.id) }}">Editar</a>
+        <form method="post" action="{{ url_for('eliminar_producto', producto_id=p.id) }}" onsubmit="return confirm('¿Eliminar {{ p.nombre }}?');">
+          <button class="peligro" type="submit">Eliminar</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No hay productos todavía.</p>
+{% endif %}
+
+<h2>Ventas recientes</h2>
+{% if ventas %}
+<table class="tabla">
+  <thead><tr><th>Folio</th><th>Fecha</th><th>Método de pago</th><th>Total</th></tr></thead>
+  <tbody>
+    {% for v in ventas %}
+    <tr>
+      <td><a href="{{ url_for('confirmacion_venta', folio=v.folio) }}">{{ v.folio }}</a></td>
+      <td>{{ v.created_at | fecha }}</td>
+      <td>{{ v.metodo_pago | capitalize }}</td>
+      <td>{{ v.total | mxn }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>Todavía no hay ventas registradas.</p>
+{% endif %}
+{% endblock %}

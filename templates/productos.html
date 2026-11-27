@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block titulo %}Inventario — Punto de venta{% endblock %}
+{% block contenido %}
+<h1>Inventario</h1>
+<p class="sub">Productos activos de la tiendita. Para agregar, editar o
+eliminar productos, entra al panel de administración.</p>
+
+<form class="filtros" method="get" action="{{ url_for('productos') }}">
+  <input type="search" name="q" placeholder="Buscar producto…"
+         value="{{ busqueda }}">
+  <button type="submit">Buscar</button>
+</form>
+
+{% if productos %}
+<table class="tabla">
+  <thead>
+    <tr><th>Producto</th><th>Categoría</th><th>Precio</th><th>Costo</th><th>Stock</th><th>Mínimo</th></tr>
+  </thead>
+  <tbody>
+    {% for p in productos %}
+    <tr class="{% if p.stock <= p.stock_minimo %}bajo{% endif %}">
+      <td>{{ p.nombre }}</td>
+      <td>{{ p.categoria }}</td>
+      <td>{{ p.precio_venta | mxn }}</td>
+      <td>{{ p.costo | mxn }}</td>
+      <td>{{ p.stock }}{% if p.stock <= p.stock_minimo %} ⚠️ bajo{% endif %}</td>
+      <td>{{ p.stock_minimo }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No hay productos con esa búsqueda.</p>
+{% endif %}
+<p><a href="{{ url_for('admin_panel') }}">Ir al panel de administración →</a></p>
+{% endblock %}

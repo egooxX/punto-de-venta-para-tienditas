@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block titulo %}Historial — Punto de venta{% endblock %}
+{% block contenido %}
+<h1>Historial de ventas</h1>
+
+<div class="resumen">
+  <div class="caja"><strong>{{ hoy.total | mxn }}</strong><span>Vendido hoy</span></div>
+  <div class="caja"><strong>{{ hoy.n }}</strong><span>Tickets hoy</span></div>
+</div>
+
+{% if mas_vendidos %}
+<h2>Productos más vendidos (de siempre)</h2>
+<table class="tabla">
+  <thead><tr><th>Producto</th><th>Cantidad vendida</th><th>Total</th></tr></thead>
+  <tbody>
+    {% for p in mas_vendidos %}
+    <tr><td>{{ p.nombre }}</td><td>{{ p.cantidad }}</td><td>{{ p.total | mxn }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+{% if ventas %}
+<table class="tabla">
+  <thead>
+    <tr><th>Folio</th><th>Fecha</th><th>Método de pago</th><th>Total</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for v in ventas %}
+    <tr>
+      <td>{{ v.folio }}</td>
+      <td>{{ v.created_at | fecha }}</td>
+      <td>{{ v.metodo_pago | capitalize }}</td>
+      <td>{{ v.total | mxn }}</td>
+      <td><a href="{{ url_for('confirmacion_venta', folio=v.folio) }}">Ver ticket</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>Todavía no hay ventas registradas.</p>
+{% endif %}
+{% endblock %}

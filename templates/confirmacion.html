@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titulo %}Ticket {{ venta.folio }} — Punto de venta{% endblock %}
+{% block contenido %}
+<h1>Venta registrada</h1>
+<p class="folio">{{ venta.folio }}</p>
+<p>{{ venta.created_at | fecha }} · {{ venta.metodo_pago | capitalize }}</p>
+
+<table class="tabla">
+  <thead><tr><th>Producto</th><th>Precio</th><th>Cantidad</th><th>Subtotal</th></tr></thead>
+  <tbody>
+    {% for i in items %}
+    <tr>
+      <td>{{ i.nombre }}</td>
+      <td>{{ i.precio_unitario | mxn }}</td>
+      <td>{{ i.cantidad }}</td>
+      <td>{{ i.subtotal | mxn }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<p class="precio grande">Total: {{ venta.total | mxn }}</p>
+{% if venta.metodo_pago == 'efectivo' %}
+<p>Recibido: {{ venta.monto_recibido | mxn }}<br>
+Cambio: <strong>{{ venta.cambio | mxn }}</strong></p>
+{% endif %}
+
+<p><a class="btn" href="{{ url_for('venta') }}">Nueva venta</a>
+<a href="{{ url_for('historial') }}">Ver historial</a></p>
+{% endblock %}

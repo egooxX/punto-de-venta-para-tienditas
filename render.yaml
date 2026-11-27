@@ -1,0 +1,22 @@
+# Blueprint de Render para el Punto de venta para tienditas.
+# Crear el servicio desde https://dashboard.render.com -> New -> Web Service
+# -> Build and deploy from a Git repository -> egooxX/punto-de-venta-para-tienditas,
+# o "New from Blueprint" con este archivo. Plan gratuito.
+#
+# Variables de entorno (NO van en el repo):
+# - SECRET_KEY: se genera sola (generateValue).
+# - ADMIN_PASSWORD: definirla en el dashboard de Render antes del primer
+#   despliegue (Environment -> Add Environment Variable). Sin ella el panel
+#   /admin queda con la clave de desarrollo "admin123".
+services:
+  - type: web
+    name: punto-de-venta-para-tienditas
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && python seed.py
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_PASSWORD
+        sync: false

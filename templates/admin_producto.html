@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block titulo %}{% if producto %}Editar producto{% else %}Agregar producto{% endif %} — Punto de venta{% endblock %}
+{% block contenido %}
+<h1>{% if producto %}Editar producto{% else %}Agregar producto al inventario{% endif %}</h1>
+
+<form class="form" method="post">
+  <label>Nombre
+    <input type="text" name="nombre" required maxlength="80"
+           value="{{ producto.nombre if producto else '' }}" placeholder="Ej. Refresco de cola 600 ml">
+  </label>
+  <label>Categoría
+    <input type="text" name="categoria" maxlength="40"
+           value="{{ producto.categoria if producto else '' }}" placeholder="Ej. Bebidas">
+  </label>
+  <label>Precio de venta (MXN)
+    <input type="number" name="precio_venta" required min="0" step="0.01"
+           value="{{ producto.precio_venta if producto else '' }}" placeholder="22">
+  </label>
+  <label>Costo (MXN)
+    <input type="number" name="costo" min="0" step="0.01"
+           value="{{ producto.costo if producto else '' }}" placeholder="14">
+  </label>
+  <label>Stock
+    <input type="number" name="stock" min="0" step="1"
+           value="{{ producto.stock if producto else '0' }}">
+  </label>
+  <label>Stock mínimo (para la alerta)
+    <input type="number" name="stock_minimo" min="0" step="1"
+           value="{{ producto.stock_minimo if producto else '0' }}">
+  </label>
+  <label class="check">
+    <input type="checkbox" name="activo" {% if not producto or producto.activo %}checked{% endif %}>
+    Visible para vender
+  </label>
+  <button class="btn" type="submit">Guardar</button>
+</form>
+<p><a href="{{ url_for('admin_panel') }}">← Volver al panel</a></p>
+{% endblock %}

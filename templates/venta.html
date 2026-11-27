@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block titulo %}Nueva venta — Punto de venta{% endblock %}
+{% block contenido %}
+<h1>Nueva venta</h1>
+<p class="sub">Escribe la cantidad de cada producto y cobra. El stock se
+descuenta solo al confirmar la venta.</p>
+
+<form class="filtros" method="get" action="{{ url_for('venta') }}">
+  <input type="search" name="q" placeholder="Buscar producto…"
+         value="{{ busqueda }}">
+  <button type="submit">Buscar</button>
+</form>
+
+{% if productos %}
+<form method="post" action="{{ url_for('venta') }}">
+  <table class="tabla">
+    <thead>
+      <tr><th>Producto</th><th>Categoría</th><th>Precio</th><th>Stock</th><th>Cantidad</th></tr>
+    </thead>
+    <tbody>
+      {% for p in productos %}
+      <tr class="{% if p.stock <= p.stock_minimo %}bajo{% endif %}">
+        <td>{{ p.nombre }}</td>
+        <td>{{ p.categoria }}</td>
+        <td>{{ p.precio_venta | mxn }}</td>
+        <td>{{ p.stock }}{% if p.stock <= p.stock_minimo %} ⚠️ bajo{% endif %}</td>
+        <td>
+          <input type="number" name="cant_{{ p.id }}" min="0" max="{{ p.stock }}"
+                 value="0" class="cant">
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="form">
+    <label>Método de pago
+      <select name="metodo_pago">
+        {% for m in metodos %}
+          <option value="{{ m }}">{{ m | capitalize }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Monto recibido (solo si es efectivo)
+      <input type="number" name="monto_recibido" min="0" step="0.01"
+             placeholder="Ej. 100">
+    </label>
+    <button class="btn" type="submit">Cobrar venta</button>
+  </div>
+</form>
+{% else %}
+<p>No hay productos con esa búsqueda. Agrega productos desde el panel de administración.</p>
+{% endif %}
+{% endblock %}
